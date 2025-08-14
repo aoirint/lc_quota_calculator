@@ -1,15 +1,52 @@
 import asyncio
 import logging
+import math
 from argparse import ArgumentParser, Namespace
 from pathlib import Path
 
 logger = logging.getLogger("lc_quota_calculator")
 
 
+def load_random_values_from_file(file: Path) -> list[float]:
+    """
+    Load random values from a line-break text file.
+
+    Args:
+        file (Path): Path to the input file containing random values.
+
+    Returns:
+        list[float]: List of random float values.
+    """
+    values: list[float] = []
+
+    with file.open(mode="r", encoding="utf-8") as fp:
+        for line in fp:
+            if not line.strip():
+                continue
+
+            values.append(float(line.strip()))
+
+    return values
+
+
 async def execute_cli(
     input_file: Path,
 ) -> None:
-    logger.info("Hello from LC Quota Calculator!")
+    # Load random values from line-break text file
+    random_values = load_random_values_from_file(file=input_file)
+
+    logger.info(f"Loaded {len(random_values)} random values from {input_file}")
+
+    quotas = [130]
+    for iteration, random_value in enumerate(random_values, start=1):
+        delta_quota = 100 * (1 + iteration**2 / 16) * (1 + random_value)
+
+        quota = quotas[-1] + math.floor(delta_quota)
+        quotas.append(quota)
+
+    # Print the quotas for each iteration
+    for quota in quotas:
+        print(f"{quota:<17}")
 
 
 async def handle_cli(args: Namespace) -> None:
